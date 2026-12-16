@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>NexTop – Prototipe</title>
+<meta name="claude:search" content="Prototipe statik aplikasi NexTop untuk top up game online dan marketplace P2P dengan escrow. Pengguna memilih peran demo (customer, penjual, agen kasir, admin, owner), membeli top up, memakai POS, mengelola transaksi, dan mencoba kamera untuk bukti komplain. Tampilan seperti aplikasi mobile. Mirip Codashop atau Itemku.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b3df5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NexTop">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--ink:#14123a;--mut:#5d5f7e;--ac:#5b3df5;--ac2:#ffb400;--ok:#12805c;--bad:#c8264b;--ln:#dcdeef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0e24;--card:#1a1938;--ink:#ecebff;--mut:#a3a5c8;--ac:#8d78ff;--ln:#2f2e57;--ok:#3ecf9a;--bad:#ff6b8b}}
+:root[data-theme=dark]{--bg:#0f0e24;--card:#1a1938;--ink:#ecebff;--mut:#a3a5c8;--ac:#8d78ff;--ln:#2f2e57;--ok:#3ecf9a;--bad:#ff6b8b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Sora,system-ui,sans-serif}
+#app{max-width:480px;margin:auto;min-height:100vh;padding:0 14px 90px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:12px 0 8px;display:flex;gap:8px;align-items:center;z-index:5}
+header b{font-size:20px;flex:1;letter-spacing:-.5px}header b i{color:var(--ac);font-style:normal}
+.pill{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--card);border:1px solid var(--ln);color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+h2{font-size:17px;margin:14px 0 4px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button.d{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac2);outline-offset:1px}
+input,select{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);margin:4px 0 8px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mut{color:var(--mut);font-size:13px}.big{font-size:26px;font-weight:700;color:var(--ac2)}
+.st{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600;background:var(--ln)}
+.berhasil,.selesai,.dicairkan{background:var(--ok);color:#fff}.gagal,.refund,.dispute,.dibatalkan{background:var(--bad);color:#fff}.tertunda,.diproses,.dana_ditahan{background:var(--ac2);color:#000}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;max-width:480px;width:100%}nav button{flex:1;padding:0 2px;font-size:13px;border:0;border-radius:0;background:none;min-height:52px}nav .on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9;max-width:90%}
+.opt{display:flex;gap:8px;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:8px;margin:6px 0}.opt input{width:auto;min-height:0;margin:0}.row input{min-width:0}
+.rc{font-family:ui-monospace,monospace;font-size:13px;background:#fff;color:#111;border-radius:6px;padding:12px;border:1px dashed #999}
+video,.snap{width:100%;border-radius:10px;background:#000;max-height:220px}
+@media print{header,nav,button{display:none}}
+</style></head><body><div id="app"></div><div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const GAMES=[{id:1,n:'Mobile Legends',c:'Game',p:[['86 Diamond',20000,22000],['172 Diamond',40000,43500],['514 Diamond',120000,127000]]},
+{id:2,n:'Free Fire',c:'Game',p:[['70 Diamond',9000,10000],['140 Diamond',18000,19800],['355 Diamond',45000,48500]]},
+{id:3,n:'Genshin Impact',c:'Game',p:[['60 Genesis Crystal',14000,16000],['300 Genesis Crystal',65000,70000]]},
+{id:4,n:'Valorant',c:'Game',p:[['475 Points',45000,49000],['1000 Points',90000,98000]]}];
+const POSP=[['TSEL10','Telkomsel 10.000','Pulsa',10200],['TSEL50','Telkomsel 50.000','Pulsa',48500],['TSEL100','Telkomsel 100.000','Pulsa',97500],['PLN50','Token PLN 50.000','Tagihan Listrik',50800],['ML86','Mobile Legends 86 Diamond','Game',20000]];
+const PROMO={HEMAT10:{t:'pct',v:10,ok:1},LAMA5:{t:'nom',v:5000,ok:0}};
+
+const S={role:null,v:'home',tab:'home',fav:[2],txs:[],ords:[{id:'P2P-001',l:'Akun Mythic Glory MLBB',h:150000,s:'dikirim',by:'customer',log:[]}],
+ lst:[{id:1,t:'Akun Mythic Glory MLBB',h:150000,j:'akun',r:4.8},{id:2,t:'Joki rank Epic ke Legend',h:80000,j:'jasa',r:4.5},{id:3,t:'Skin Valorant Reaver',h:120000,j:'item',r:5}],
+ disp:[],saldo:100000,on:true,queue:[],sup:'berhasil',sel:null,ph:null,q:'',pq:'',pos:null,rcp:null,seq:1,verif:'belum'};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;navigator.vibrate&&navigator.vibrate(60);clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const st=s=>`<span class="st ${s}">${s.replace('_',' ')}</span>`;
+const tx=id=>S.txs.find(t=>t.id==id);
+const log=(o,s)=>{o.log.push(new Date().toLocaleTimeString('id-ID')+' → '+s);o.s=s;NT(o,s)};
+const ROLES={customer:['Customer / Pembeli',[['home','Beranda'],['p2p','P2P'],['hist','Riwayat']]],penjual:['Penjual P2P',[['sell','Pesanan'],['verif','Verifikasi'],['hist','Riwayat']]],agen:['Agen / Kasir',[['pos','Home'],['posh','Riwayat']]],admin:['Admin',[['adm','Transaksi'],['dsp','Sengketa'],['rep','Laporan']]],owner:['Owner',[['rep','Laporan']]]};
+function go(v,tab){S.v=v;S.tab=tab||v;draw()}
+function head(){return `<header><b>Nex<i>Top</i></b><span class="pill">${S.on?'Online':'Offline'}</span><button data-a="pasang" style="min-height:36px">Pasang</button><button aria-label="Ganti peran" data-a="out" style="min-height:36px">Ganti</button></header>`}
+function nav(){return `<nav><div>${ROLES[S.role][1].map(([k,n])=>`<button class="${S.tab==k?'on':''}" data-a="tab" data-k="${k}">${n}</button>`).join('')}</div></nav>`}
+// ---------- login
+function login(){return `<header><b>Nex<i>Top</i></b><span class="pill">Prototipe</span></header>
+<h2>Masuk dengan akun demo</h2><p class="mut">Data dummy, tidak ada server. Pilih peran untuk mencoba alurnya.</p>
+${Object.entries(ROLES).map(([k,[n]])=>`<div class="card row"><div><b>${n}</b><div class="mut">${k}@nextop.test</div></div><button class="p" data-a="in" data-k="${k}">Masuk</button></div>`).join('')}
+<div class="card"><b>Pengaturan simulasi</b><label class="mut">Respons supplier</label><select id="sup" data-a="sup">${[["berhasil","Berhasil"],["gagal","Gagal"],["lambat","Lambat (jadi tertunda)"]].map(o=>`<option value="${o[0]}" ${S.sup==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>`}
+// ---------- customer
+function home(){const g=GAMES.filter(x=>x.n.toLowerCase().includes(S.q.toLowerCase()));
+return `<h2>Mau top up apa hari ini?</h2><div class="row"><input id="q" placeholder="Cari nama game" value="${S.q}" style="margin:4px 0"><button data-a="cari">Cari</button></div>
+${g.length?g.map(x=>`<div class="card row"><div><b>${x.n}</b><div class="mut">${x.p.length} nominal · mulai ${rp(x.p[0][2])}</div></div><div><button aria-label="Favorit" data-a="fav" data-k="${x.id}">${S.fav.includes(x.id)?'★':'☆'}</button> <button class="p" data-a="game" data-k="${x.id}">Pilih</button></div></div>`).join(''):'<p class="card mut">Game tidak ditemukan. Coba kata kunci lain.</p>'}`}
+function game(){const x=S.sel;return `<button data-a="tab" data-k="home">← Kembali</button><h2>${x.n}</h2>
+${x.p.map((p,i)=>`<label class="opt"><input type="radio" name="nom" value="${i}" ${i==0?'checked':''}><span style="flex:1">${p[0]}</span><b>${rp(p[2])}</b></label>`).join('')}
+<label class="mut">ID game</label><input id="idg" inputmode="numeric" placeholder="Contoh 123456789"><label class="mut">Kode promo (opsional, coba HEMAT10)</label><input id="pr" placeholder="Kode promo">
+<button class="p" style="width:100%" data-a="co">Checkout</button>`}
+function pay(){const t=S.ph;return `<h2>Pembayaran</h2><div class="card"><b>${t.n}</b><div class="mut">${t.no} · ID ${t.id_t}</div><div class="big">${rp(t.tot)}</div>${t.dis?`<div class="mut">Harga ${rp(t.hj)} − promo ${rp(t.dis)}</div>`:''}</div>
+<div class="card"><b>Payment gateway (simulasi)</b><p class="mut">Pilih hasil pembayaran untuk menguji tiap cabang alur.</p><div class="g"><button class="p" data-a="paid" data-k="ok">Bayar berhasil</button><button class="d" data-a="paid" data-k="gagal">Bayar gagal</button></div><button style="width:100%;margin-top:8px" data-a="paid" data-k="exp">Kedaluwarsa</button></div>`}
+function txv(){const t=tx(S.sel);return `<button data-a="tab" data-k="hist">← Riwayat</button><h2>Status transaksi</h2><div class="card"><div class="row"><b>${t.n}</b>${st(t.s)}</div><div class="mut">${t.no} · ${rp(t.tot)}</div>${t.sn?`<p>SN/token: <b>${t.sn}</b></p>`:''}${t.s=='tertunda'?'<p class="mut">Top up belum masuk. Admin sedang menindaklanjuti.</p>':''}</div><div class="card"><b>Log</b>${t.log.map(l=>`<div class="mut">${l}</div>`).join('')}</div>`}
+function hist(){const a=S.txs.filter(t=>t.k=='online');return `<h2>Riwayat transaksi</h2>${a.length?a.slice().reverse().map(t=>`<div class="card row"><div><b>${t.n}</b><div class="mut">${t.no} · ${rp(t.tot)}</div></div><div>${st(t.s)} <button data-a="tx" data-k="${t.id}">Detail</button></div></div>`).join(''):'<p class="card mut">Belum ada transaksi. Pilih game di Beranda untuk top up.</p>'}
+<h2>Marketplace</h2>${S.ords.map(o=>`<div class="card row"><div><b>${o.l}</b><div class="mut">${o.id} · ${rp(o.h)}</div></div>${st(o.s)}</div>`).join('')}`}
+// ---------- P2P
+function p2p(){const l=S.lst.filter(x=>x.t.toLowerCase().includes(S.pq.toLowerCase()));
+return `<h2>Marketplace P2P</h2><div class="row"><input id="pq" placeholder="Cari listing" value="${S.pq}" style="margin:4px 0"><button data-a="pcari">Cari</button></div>
+${l.map(x=>`<div class="card row"><div><b>${x.t}</b><div class="mut">${x.j} · ★ ${x.r}</div><b>${rp(x.h)}</b></div><button class="p" data-a="beli" data-k="${x.id}">Beli</button></div>`).join('')||'<p class="card mut">Tidak ada listing yang cocok.</p>'}
+<h2>Pesanan saya</h2>${ords('customer')}`}
+function ords(who){const o=S.ords;return o.length?o.map(x=>`<div class="card"><div class="row"><b>${x.l}</b>${st(x.s)}</div><div class="mut">${x.id} · ${rp(x.h)}</div>
+${who=='customer'&&x.s=='dikirim'?`<div class="g" style="margin-top:8px"><button class="p" data-a="konf" data-k="${x.id}">Konfirmasi diterima</button><button data-a="komp" data-k="${x.id}">Komplain</button></div>`:''}
+${who=='customer'&&x.s=='dana_ditahan'?'<p class="mut">Dana ditahan escrow. Menunggu penjual mengirim.</p>':''}
+${who=='penjual'&&x.s=='dana_ditahan'?`<button class="p" style="width:100%;margin-top:8px" data-a="kirim" data-k="${x.id}">Tandai terkirim</button>`:''}
+${x.esc?`<p class="mut">Escrow: ${x.esc}</p>`:''}${x.cair?`<p class="mut">Komisi ${rp(x.cm)} · dana penjual ${rp(x.cair)}</p>`:''}</div>`).join(''):'<p class="card mut">Belum ada pesanan.</p>'}
+function komp(){return `<button data-a="tab" data-k="p2p">← Kembali</button><h2>Ajukan komplain</h2><label class="mut">Alasan</label><input id="al" placeholder="Barang tidak sesuai">
+<div class="card"><b>Bukti foto</b><p class="mut">Memakai kamera perangkat. Foto tidak diunggah.</p><div id="cam"></div><div class="g"><button data-a="cam">Buka kamera</button><button data-a="snap">Ambil foto</button></div></div>
+<button class="p" style="width:100%" data-a="kirimkomp">Kirim komplain</button>`}
+function sell(){return `<h2>Pesanan masuk</h2>${ords('penjual')}<h2>Listing saya</h2>${S.lst.map(x=>`<div class="card row"><b>${x.t}</b><span>${rp(x.h)}</span></div>`).join('')}`}
+function verif(){return `<h2>Verifikasi penjual</h2><div class="card">Status: ${st(S.verif=='valid'?'selesai':'diproses')} ${S.verif}<label class="mut">Nomor identitas</label><input id="nid" placeholder="16 digit"><div id="cam"></div><div class="g"><button data-a="cam">Buka kamera</button><button data-a="snap">Foto identitas</button></div><button class="p" style="width:100%;margin-top:8px" data-a="ajuverif">Ajukan verifikasi</button></div>`}
+// ---------- POS
+function pos(){return `<div class="card"><div class="mut">Saldo deposit</div><div class="big">${rp(S.saldo)}</div><div class="row"><span class="mut">${S.on?'Online':'Offline'} · antrean ${S.queue.length}</span><button data-a="net">${S.on?'Simulasi offline':'Kembali online'}</button></div></div>
+<h2>Produk digital</h2><input id="pq" placeholder="Cari nama atau kode, mis. TSEL50" value="${S.pq}"><button data-a="pcari" style="width:100%">Cari</button>
+${POSP.filter(p=>(p[0]+p[1]).toLowerCase().includes(S.pq.toLowerCase())).map(p=>`<div class="card row"><div><b>${p[1]}</b><div class="mut">${p[0]} · ${p[2]}</div></div><button class="p" data-a="posco" data-k="${p[0]}">Pilih</button></div>`).join('')}`}
+function posco(){const p=S.pos;return `<button data-a="tab" data-k="pos">← Kembali</button><h2>Checkout POS</h2><div class="card"><b>${p[1]}</b><div class="mut">Harga modal (dipotong dari saldo)</div><div class="big">${rp(p[3])}</div><div class="mut">Saldo ${rp(S.saldo)}</div></div>
+<label class="mut">ID pelanggan / nomor tujuan</label><input id="tj" inputmode="numeric" placeholder="08xxxxxxxxxx"><label class="mut">Harga jual ke pembeli</label><input id="hj" inputmode="numeric" value="${p[3]+1500}">
+<label class="opt"><input type="checkbox" id="cf"> Pembayaran tunai sudah diterima</label><button class="p" style="width:100%" data-a="proses">Proses transaksi</button>`}
+function struk(){const t=S.rcp;return `<h2>Struk pembayaran</h2><div class="rc"><b>NEXTOP MALANG</b><br>Telp 0341-000000<hr>${t.no}<br>${new Date().toLocaleString('id-ID')}<br>Kasir: agen@nextop.test<br>Status: <b>${t.s.toUpperCase()}</b><hr>${t.n}<br>Tujuan ${t.id_t}<br>SN ${t.sn||'-'}<hr>TOTAL ${rp(t.tot)}<br>Bayar: CASH</div><div class="g" style="margin-top:10px"><button class="p" data-a="print">Print</button><button data-a="tab" data-k="pos">Tutup</button></div>`}
+function posh(){const a=S.txs.filter(t=>t.k=='pos');return `<h2>Riwayat POS</h2>${a.length?a.map(t=>`<div class="card row"><div><b>${t.n}</b><div class="mut">${t.no} · ${rp(t.tot)}</div></div>${st(t.s)}</div>`).join(''):'<p class="card mut">Belum ada transaksi POS.</p>'}`}
+// ---------- admin
+function adm(){const w=S.role=='admin';const a=S.txs;return `<h2>Pemantauan transaksi</h2>${a.some(t=>t.s=='tertunda'||t.s=='gagal')?'<div class="card" style="border-color:var(--bad)"><b>Ada transaksi tertunda atau gagal.</b> Tindak lanjuti di bawah.</div>':''}
+${a.length?a.map(t=>`<div class="card"><div class="row"><div><b>${t.n}</b><div class="mut">${t.no} · ${t.k} · ${rp(t.tot)}</div></div>${st(t.s)}</div>${w&&(t.s=='tertunda'||t.s=='gagal')?`<div class="g" style="margin-top:8px"><button class="p" data-a="retry" data-k="${t.id}">Cek dan proses ulang</button><button class="d" data-a="refund" data-k="${t.id}">Batal dan refund</button></div>`:''}</div>`).join(''):'<p class="card mut">Belum ada transaksi. Buat satu lewat peran Customer atau Agen.</p>'}`}
+function dsp(){return `<h2>Mediasi sengketa</h2>${S.disp.length?S.disp.map(d=>`<div class="card"><div class="row"><b>${d.o.l}</b>${st(d.o.s)}</div><div class="mut">Alasan: ${d.al}</div>${d.img?`<img class="snap" src="${d.img}" alt="Bukti">`:'<div class="mut">Tanpa foto bukti</div>'}${d.o.s=='dispute'?`<div class="g" style="margin-top:8px"><button class="d" data-a="putus" data-k="${d.o.id}|r">Refund pembeli</button><button class="p" data-a="putus" data-k="${d.o.id}|c">Cairkan ke penjual</button></div>`:'<p class="mut">Sengketa selesai.</p>'}</div>`).join(''):'<p class="card mut">Tidak ada sengketa terbuka. Komplain dibuat dari peran Customer.</p>'}`}
+function rep(){const ok=S.txs.filter(t=>t.s=='berhasil'),jual=ok.reduce((a,t)=>a+t.tot,0),mar=ok.reduce((a,t)=>a+(t.tot-t.mod),0),kom=S.ords.reduce((a,o)=>a+(o.cm||0),0);
+return `<h2>${S.role=='owner'?'Dashboard owner (hanya lihat)':'Laporan penjualan'}</h2><div class="g"><div class="card"><div class="mut">Transaksi berhasil</div><div class="big">${ok.length}</div></div><div class="card"><div class="mut">Penjualan</div><div class="big">${rp(jual)}</div></div><div class="card"><div class="mut">Margin Direct Sales</div><div class="big">${rp(mar)}</div></div><div class="card"><div class="mut">Komisi P2P</div><div class="big">${rp(kom)}</div></div></div><p class="mut">Angka berubah mengikuti transaksi yang dibuat pada sesi ini.</p>`}
+const V={home,game,pay,tx:txv,hist,p2p,komp,sell,verif,pos,posco,struk,posh,adm,dsp,rep};
+function draw(){const a=$('#app');a.innerHTML=S.role?head()+V[S.v]()+nav():login();window.scrollTo(0,0)}
+// ---------- supplier tiruan
+function topup(t){log(t,'diproses');draw();
+ if(S.sup=='lambat'){setTimeout(()=>{if(t.s=='diproses'){log(t,'tertunda');toast('Transaksi '+t.no+' tertunda');draw()}},S.tmo||60000)}
+ else setTimeout(()=>{if(S.sup=='gagal'){log(t,'gagal');toast('Top up gagal')}else{t.sn='SN'+Math.floor(Math.random()*1e8);log(t,'berhasil');toast('Top up berhasil')}draw()},900)}
+function mk(o){const t=Object.assign({id:S.seq++,log:[],k:'online',ts:new Date().toISOString().slice(0,10)},o);t.no='TRX-'+String(1000+t.id);S.txs.push(t);log(t,t.k=='pos'?'dibayar':'menunggu_pembayaran');return t}
+// ---------- aksi
+let stream=null,snapImg=null;
+const A={
+ in(d){S.role=d.k;const f=ROLES[d.k][1][0][0];S.v=f;S.tab=f;draw()},out(){S.role=null;draw()},
+ sup(){S.sup=$('#sup').value},
+ tab(d){S.v=d.k;S.tab=['game','pay','tx','komp','posco','struk'].includes(d.k)?S.tab:d.k;draw()},
+ cari(){S.q=$('#q').value;draw()},pcari(){S.pq=$('#pq').value;draw()},
+ fav(d){const i=+d.k;S.fav=S.fav.includes(i)?S.fav.filter(x=>x!=i):[...S.fav,i];toast(S.fav.includes(i)?'Ditambahkan ke favorit':'Dihapus dari favorit');draw()},
+ game(d){S.sel=GAMES.find(g=>g.id==d.k);S.v='game';draw()},
+ co(){const idg=$('#idg').value.trim(),i=+document.querySelector('[name=nom]:checked').value,p=S.sel.p[i],code=$('#pr').value.trim().toUpperCase();
+  if(!idg)return toast('ID game wajib diisi.');if(!/^\d{5,15}$/.test(idg))return toast('ID game harus 5 sampai 15 digit angka.');
+  let dis=0;if(code){const pm=PROMO[code];if(!pm||!pm.ok)return toast('Kode promo tidak berlaku.');dis=pm.t=='pct'?p[2]*pm.v/100:pm.v}
+  S.ph=mk({n:S.sel.n+' '+p[0],id_t:idg,hj:p[2],mod:p[1],dis,tot:Math.max(0,p[2]-dis)});S.v='pay';draw()},
+ paid(d){const t=S.ph;if(d.k=='ok'){log(t,'dibayar');toast('Pembayaran berhasil');topup(t);S.sel=t.id;S.v='tx';draw()}else{log(t,'dibatalkan');toast(d.k=='gagal'?'Pembayaran gagal. Transaksi dibatalkan.':'Pembayaran kedaluwarsa. Transaksi dibatalkan.');S.v='hist';S.tab='hist';draw()}},
+ tx(d){S.sel=d.k;S.v='tx';draw()},
+ beli(d){const l=S.lst.find(x=>x.id==d.k),o={id:'P2P-'+String(S.ords.length+1).padStart(3,'0'),l:l.t,h:l.h,log:[],by:'customer'};log(o,'menunggu_pembayaran');log(o,'dana_ditahan');S.ords.push(o);toast('Dana '+rp(l.h)+' ditahan escrow (simulasi)');draw()},
+ kirim(d){const o=S.ords.find(x=>x.id==d.k);log(o,'dikirim');toast('Pesanan ditandai terkirim');draw()},
+ konf(d){const o=S.ords.find(x=>x.id==d.k);o.cm=o.h*((S.kmp||5)/100);o.cair=o.h-o.cm;log(o,'selesai');toast('Dana dicairkan ke penjual: '+rp(o.cair));draw()},
+ komp(d){S.sel=d.k;S.v='komp';draw()},
+ async cam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=stream;$('#cam').replaceChildren(v)}catch(e){$('#cam').innerHTML='<p class="mut">Kamera tidak tersedia atau izin ditolak. Tombol Ambil foto akan memakai gambar dummy.</p>'}},
+ snap(){const c=document.createElement('canvas'),v=document.querySelector('#cam video');c.width=320;c.height=240;const x=c.getContext('2d');if(v&&v.videoWidth){x.drawImage(v,0,0,320,240)}else{x.fillStyle='#777';x.fillRect(0,0,320,240);x.fillStyle='#fff';x.font='20px sans-serif';x.fillText('Foto dummy',100,125)}snapImg=c.toDataURL('image/jpeg',.7);const i=document.createElement('img');i.className='snap';i.src=snapImg;i.alt='Hasil foto';$('#cam').replaceChildren(i);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}toast('Foto diambil')},
+ kirimkomp(){const al=$('#al').value.trim();if(!al)return toast('Alasan komplain wajib diisi.');const o=S.ords.find(x=>x.id==S.sel);log(o,'dispute');S.disp.push({o,al,img:snapImg});snapImg=null;toast('Komplain terkirim. Dana tetap ditahan.');S.v='p2p';draw()},
+ ajuverif(){if(!$('#nid').value.trim())return toast('Nomor identitas wajib diisi.');if(!snapImg)return toast('Ambil foto identitas terlebih dulu.');S.verif='valid';toast('Pengajuan disetujui (simulasi admin)');draw()},
+ net(){S.on=!S.on;if(S.on&&S.queue.length){const n=S.queue.length;S.queue.forEach(t=>topup(t));S.queue=[];toast(n+' transaksi tersinkron')}else toast(S.on?'Kembali online':'Mode offline: transaksi masuk antrean');draw()},
+ posco(d){S.pos=POSP.find(p=>p[0]==d.k);S.v='posco';draw()},
+ proses(){const p=S.pos,tj=$('#tj').value.trim(),hj=+$('#hj').value;
+  if(!/^\d{8,15}$/.test(tj))return toast('Nomor tujuan tidak valid (8 sampai 15 digit).');if(!hj||hj<=0)return toast('Harga jual harus berupa angka.');
+  if(S.saldo<p[3])return toast('Saldo kurang. Saldo '+rp(S.saldo)+', harga modal '+rp(p[3])+'.');
+  if(!$('#cf').checked)return toast('Konfirmasi pembayaran tunai terlebih dulu.');
+  S.saldo-=p[3];const t=mk({k:'pos',n:p[1],id_t:tj,mod:p[3],hj,tot:hj,dis:0});S.rcp=t;
+  if(S.on){log(t,'diproses');if(S.sup=='gagal')log(t,'gagal');else if(S.sup=='lambat')log(t,'tertunda');else{t.sn='SN'+Math.floor(Math.random()*1e8);log(t,'berhasil')}}else{S.queue.push(t);log(t,'diproses');toast('Offline: transaksi masuk antrean')}
+  S.v='struk';draw()},
+ print(){window.print()},
+ retry(d){const t=tx(d.k);t.sn='SN'+Math.floor(Math.random()*1e8);log(t,'berhasil');toast('Status supplier dicek, top up berhasil');draw()},
+ refund(d){const t=tx(d.k);log(t,'refund');toast('Refund '+rp(t.tot)+' diproses payment gateway (simulasi)');draw()},
+ putus(d){const[id,k]=d.k.split('|'),o=S.ords.find(x=>x.id==id);if(k=='r'){log(o,'refund');toast('Dana dikembalikan ke pembeli')}else{o.cm=o.h*((S.kmp||5)/100);o.cair=o.h-o.cm;log(o,'selesai');toast('Dana dicairkan ke penjual')}draw()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+document.addEventListener('change',e=>{if(e.target.id=='sup')A.sup()});
+addEventListener('offline',()=>{if(S.on)A.net()});addEventListener('online',()=>{if(!S.on)A.net()});
+if(!navigator.onLine)S.on=false;
+if('serviceWorker' in navigator){addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
+let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;toast('Ketuk Pasang di pojok kanan atas untuk memasang aplikasi')});
+A.pasang=async()=>{if(dip){dip.prompt();await dip.userChoice;dip=null;draw()}else toast('Pasang lewat menu peramban: Tambahkan ke layar utama')};
+draw();
+</script><script>
+/* ===== REV A ===== */
+const TODAY=new Date().toISOString().slice(0,10),NOW=()=>new Date().toLocaleString('id-ID');
+S.users=[{e:'customer@nextop.test',h:'081200000001',pw:'demo',n:'Customer Demo',r:'customer',s:'aktif',ver:'belum'},
+{e:'penjual@nextop.test',h:'081200000002',pw:'demo',n:'Penjual Demo',r:'penjual',s:'aktif',ver:'valid'},
+{e:'agen@nextop.test',h:'081200000003',pw:'demo',n:'Nextop Malang',r:'agen',s:'aktif',saldo:100000,kota:'Malang',tel:'0341-000000'},
+{e:'admin@nextop.test',h:'081200000004',pw:'demo',n:'Admin',r:'admin',s:'aktif'},
+{e:'owner@nextop.test',h:'081200000005',pw:'demo',n:'Owner',r:'owner',s:'aktif'}];
+S.me=null;S._s=100000;S.nt=[];S.cat='Semua';S.pf={j:'',g:'',a:'',b:''};S.mut=[];S.vq=[];S.kmp=5;S.kom=[{p:5,tgl:TODAY}];S.sync=NOW();S.pc='Semua';S.dr=null;S.af={s:'',k:''};S.rf={a:'',b:''};S.sq=[];
+S.promos=[{k:'HEMAT10',t:'pct',v:10,a:'2026-01-01',b:'2099-12-31',g:0,s:'aktif'},{k:'LAMA5',t:'nom',v:5000,a:'2026-01-01',b:'2026-01-31',g:0,s:'aktif'},{k:'ML2K',t:'nom',v:2000,a:'2026-01-01',b:'2099-12-31',g:1,s:'aktif'}];
+Object.defineProperty(S,'saldo',{get(){return S.me&&S.me.r=='agen'?S.me.saldo:S._s},set(v){if(S.me&&S.me.r=='agen')S.me.saldo=v;else S._s=v},enumerable:false,configurable:true});
+GAMES.push({id:5,n:'Google Play Voucher',c:'Voucher',p:[['Rp50.000',49000,51000],['Rp100.000',98000,101500]]},{id:6,n:'Steam Wallet',c:'Voucher',p:[['Rp60.000',58000,61000],['Rp120.000',116000,121000]]});
+GAMES.forEach(g=>{g.on=true;g.p.forEach((p,i)=>{p[3]=true;p[4]=g.n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()+(i+1)})});
+['Pulsa','Paket Data','Tagihan Listrik','PDAM','Internet','TV Kabel','BPJS','Game','E-Money'].forEach(()=>0);
+const KATP=['Pulsa','Paket Data','Tagihan Listrik','PDAM','Internet','TV Kabel','BPJS','Game','E-Money'];
+POSP.push(['TSDT5','Telkomsel Data 5GB','Paket Data',52000],['PDAM1','PDAM Malang','PDAM',30500],['IND1','Internet Rumah 30 Mbps','Internet',250000],['TV1','TV Kabel Paket Basic','TV Kabel',90000],['BPJS1','BPJS Kesehatan','BPJS',42000],['EM50','E-Money 50.000','E-Money',50500]);
+S.lst=[{id:1,t:'Akun Mythic Glory MLBB',h:150000,j:'akun',gid:1,d:'Akun level 60, skin lengkap.',rs:[4.8],sid:'penjual@nextop.test',st:'aktif'},
+{id:2,t:'Joki rank Epic ke Legend',h:80000,j:'jasa',gid:1,d:'Estimasi 2 hari.',rs:[4.5],sid:'penjual@nextop.test',st:'aktif'},
+{id:3,t:'Skin Valorant Reaver',h:120000,j:'item',gid:4,d:'Gift skin lewat akun.',rs:[5],sid:'penjual@nextop.test',st:'aktif'}];
+S.ords=[{id:'P2P-001',l:'Akun Mythic Glory MLBB',h:150000,lid:1,s:'dikirim',by:'customer@nextop.test',sid:'penjual@nextop.test',log:[]}];
+ROLES.customer[1]=[['home','Beranda'],['p2p','P2P'],['fav','Favorit'],['notif','Notif'],['hist','Riwayat']];
+ROLES.penjual[1]=[['sell','Pesanan'],['lst','Listing'],['verif','Verifikasi'],['notif','Notif'],['hist','Riwayat']];
+ROLES.agen[1]=[['pos','Home'],['posh','Riwayat']];
+ROLES.admin[1]=[['adm','Transaksi'],['prod','Produk'],['mod','Moderasi'],['dsp','Sengketa'],['more','Lainnya']];
+ROLES.owner[1]=[['rep','Dashboard']];
+const CU=['home','game','sum','pay','tx','hist','p2p','p2pay','komp','fav','notif','verif'];
+const ALLOW={customer:CU,penjual:[...CU,'sell','lst'],agen:['pos','posco','struk','posh','sm'],admin:['adm','prod','mod','dsp','more','sup','promo','cust','agen','kom','rep'],owner:['rep']};
+const gname=id=>(GAMES.find(g=>g.id==id)||{n:'-'}).n,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function NT(o,s){const add=(to,t)=>S.nt.push({to,t,d:NOW(),rd:0});
+ if(o.no){if(o.k=='online'){add('customer',o.no+': '+s.replace('_',' '));if(s=='tertunda'||s=='gagal')add('admin','Peringatan: '+o.no+' '+s)}else if(s=='gagal')add('admin','Peringatan: '+o.no+' gagal')}
+ else{const m={dana_ditahan:['penjual','Pesanan baru '+o.id+' (dana ditahan)'],dikirim:['customer',o.id+' sudah dikirim penjual'],selesai:['penjual',o.id+' selesai, dana dicairkan'],dispute:['penjual','Komplain pada '+o.id+'. Kirim bantahan.'],refund:['customer',o.id+': dana dikembalikan']};if(m[s])add(m[s][0],m[s][1]);if(s=='selesai')add('customer',o.id+' selesai');if(s=='refund')add('penjual',o.id+': refund ke pembeli');o.esc=({dana_ditahan:'ditahan',selesai:'dicairkan',refund:'dikembalikan'})[s]||o.esc}}
+// ---- auth
+function login(){return `<header><b>Nex<i>Top</i></b><span class="pill">Prototipe</span></header><h2>Masuk</h2>
+<label class="mut">Email atau nomor HP</label><input id="lu" autocomplete="username"><label class="mut">Kata sandi</label><input id="lp" type="password" autocomplete="current-password">
+<button class="p" style="width:100%" data-a="masuk">Masuk</button><div class="g" style="margin-top:8px"><button data-a="goreg">Daftar customer</button><button data-a="goog">Masuk Google (agen, simulasi)</button></div>
+<h2>Akun demo (kata sandi: demo)</h2>${Object.entries(ROLES).map(([k,[n]])=>`<div class="card row"><div><b>${n}</b><div class="mut">${k}@nextop.test</div></div><button data-a="in" data-k="${k}">Masuk cepat</button></div>`).join('')}
+<div class="card"><b>Pengaturan simulasi</b><label class="mut">Respons supplier</label><select id="sup">${[['berhasil','Berhasil'],['gagal','Gagal'],['lambat','Lambat (jadi tertunda)']].map(o=>`<option value="${o[0]}" ${S.sup==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><label class="mut">Batas waktu respons supplier</label><select id="tmo"><option value="60000" ${S.tmo==60000?'selected':''}>60 detik (standar)</option><option value="3000" ${S.tmo==3000?'selected':''}>3 detik (cepat, untuk uji)</option></select><label class="mut">Hasil refund payment gateway</label><select id="rfs"><option value="berhasil" ${S.rfs!='gagal'?'selected':''}>Berhasil</option><option value="gagal" ${S.rfs=='gagal'?'selected':''}>Gagal</option></select><button data-a="reset" style="margin-top:6px">Setel ulang data dummy</button></div>`}
+function reg(){return `<header><b>Nex<i>Top</i></b></header><h2>Registrasi customer</h2><label class="mut">Nama</label><input id="rn"><label class="mut">Email</label><input id="re" type="email"><label class="mut">Nomor HP</label><input id="rh" inputmode="numeric"><label class="mut">Kata sandi (min. 6 karakter)</label><input id="rp" type="password">
+<button class="p" style="width:100%" data-a="daftar">Daftar</button><button style="width:100%;margin-top:8px" data-a="kelogin">Sudah punya akun</button>`}
+function loginAs(u){if(u.s!='aktif')return toast('Akun nonaktif atau diblokir. Hubungi admin.');if(u.r=='agen'&&!S.on)return toast('Login POS wajib dilakukan saat online.');S.me=u;S.role=u.r;const f=ROLES[u.r][1][0][0];S.v=f;S.tab=f;draw()}
+Object.assign(A,{in(d){loginAs(S.users.find(u=>u.r==d.k))},
+ masuk(){const x=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;if(!x||!p)return toast('Isi email/nomor HP dan kata sandi.');const u=S.users.find(u=>(u.e==x||u.h==x)&&u.pw==p);if(!u)return toast('Email/nomor HP atau kata sandi salah.');loginAs(u)},
+ goog(){loginAs(S.users.find(u=>u.r=='agen'))},goreg(){S.v='reg';draw()},kelogin(){S.v='home';draw()},
+ daftar(){const n=$('#rn').value.trim(),e=$('#re').value.trim().toLowerCase(),h=$('#rh').value.trim(),p=$('#rp').value;
+  if(!n||!e||!h||!p)return toast('Semua kolom wajib diisi.');if(!/^\S+@\S+\.\S+$/.test(e))return toast('Format email tidak valid.');if(!/^\d{9,15}$/.test(h))return toast('Nomor HP harus 9 sampai 15 digit.');if(p.length<6)return toast('Kata sandi minimal 6 karakter.');
+  if(S.users.some(u=>u.e==e||u.h==h))return toast('Email atau nomor HP sudah terdaftar.');S.users.push({e,h,pw:p,n,r:'customer',s:'aktif',ver:'belum'});toast('Registrasi berhasil. Silakan login.');S.v='home';draw()},
+ out(){S.role=null;S.me=null;S.v='home';draw()},
+ reset(){try{localStorage.removeItem('nextop')}catch(e){}location.reload()},
+ tab(d){S.v=d.k;if(!['game','sum','pay','tx','komp','posco','struk','p2pay','sm'].includes(d.k))S.tab=d.k;draw()}});
+function draw(){const a=$('#app');if(!S.role){a.innerHTML=S.v=='reg'?reg():login()}else{if(!ALLOW[S.role].includes(S.v)){toast('Akses ditolak untuk peran ini.');S.v=ROLES[S.role][1][0][0];S.tab=S.v}a.innerHTML=head()+V[S.v]()+nav()}window.scrollTo(0,0);try{save()}catch(e){}}
+// ---- customer
+function home(){const g=GAMES.filter(x=>x.on&&x.p.some(p=>p[3])&&x.n.toLowerCase().includes(S.q.toLowerCase())&&(S.cat=='Semua'||x.c==S.cat));
+return `<h2>Mau top up apa hari ini?</h2><div class="row"><input id="q" placeholder="Cari nama game" value="${S.q}" style="margin:4px 0"><button data-a="cari">Cari</button></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">${['Semua','Game','Voucher'].map(c=>`<button class="${S.cat==c?'p':''}" style="min-height:36px" data-a="chip" data-k="${c}">${c}</button>`).join('')}</div>
+${g.length?g.map(x=>`<div class="card row"><div><b>${x.n}</b><div class="mut">${x.c} · ${x.p.filter(p=>p[3]).length} nominal · mulai ${rp(Math.min(...x.p.filter(p=>p[3]).map(p=>p[2])))}</div></div><div><button aria-label="Favorit" data-a="fav" data-k="${x.id}">${S.fav.includes(x.id)?'★':'☆'}</button> <button class="p" data-a="game" data-k="${x.id}">Pilih</button></div></div>`).join(''):'<p class="card mut">Game tidak ditemukan. Coba kata kunci lain.</p>'}`}
+function fav(){const g=GAMES.filter(x=>S.fav.includes(x.id));return `<h2>Favorit</h2>${g.length?g.map(x=>`<div class="card row"><b>${x.n}</b><div><button data-a="fav" data-k="${x.id}">Lepas ★</button> <button class="p" data-a="game" data-k="${x.id}">Pilih</button></div></div>`).join(''):'<p class="card mut">Belum ada favorit. Ketuk ☆ pada game di Beranda.</p>'}`}
+function game(){const x=S.sel;let f=0;return `<button data-a="tab" data-k="home">← Kembali</button><h2>${x.n}</h2>
+${x.p.map((p,i)=>{const c=p[3]&&!f?(f=1,'checked'):'';return `<label class="opt"><input type="radio" name="nom" value="${i}" ${c} ${p[3]?'':'disabled'}><span style="flex:1">${p[0]}${p[3]?'':' (tidak tersedia)'}</span><b>${rp(p[2])}</b></label>`}).join('')}
+<label class="mut">ID game</label><input id="idg" inputmode="numeric" placeholder="Contoh 123456789" value="${S.dr?S.dr.idg:''}"><button class="p" style="width:100%" data-a="co">Lanjut ke ringkasan</button>`}
+function sum(){const d=S.dr,p=d.g.p[d.i],tot=Math.max(0,p[2]-d.dis);return `<button data-a="tab" data-k="game">← Ubah</button><h2>Ringkasan pesanan</h2><div class="card"><div class="row"><span>Game</span><b>${d.g.n}</b></div><div class="row"><span>Nominal</span><b>${p[0]}</b></div><div class="row"><span>ID game</span><b>${d.idg}</b></div><div class="row"><span>Harga</span><b>${rp(p[2])}</b></div><div class="row"><span>Diskon promo</span><b>− ${rp(d.dis)}</b></div><hr><div class="row"><span>Total bayar</span><span class="big">${rp(tot)}</span></div></div>
+<label class="mut">Kode promo (opsional, coba HEMAT10)</label><div class="row"><input id="pr" value="${d.code}" style="margin:0"><button data-a="promo">Terapkan</button></div><button class="p" style="width:100%;margin-top:12px" data-a="buat">Checkout</button>`}
+function promoCalc(code,g,p){const pm=S.promos.find(x=>x.k==code);if(!pm||pm.s!='aktif')return['Kode promo tidak dikenal atau nonaktif.'];if(TODAY<pm.a||TODAY>pm.b)return['Kode promo di luar masa berlaku.'];if(pm.g&&pm.g!=g.id)return['Kode promo tidak berlaku untuk produk ini.'];return[null,Math.min(p[2],pm.t=='pct'?Math.round(p[2]*pm.v/100):pm.v)]}
+Object.assign(A,{chip(d){S.cat=d.k;draw()},
+ co(){const idg=$('#idg').value.trim(),r=document.querySelector('[name=nom]:checked');if(!r)return toast('Pilih nominal terlebih dulu.');if(!idg)return toast('ID game wajib diisi.');if(!/^\d{5,15}$/.test(idg))return toast('ID game harus 5 sampai 15 digit angka.');S.dr={g:S.sel,i:+r.value,idg,code:'',dis:0};S.v='sum';draw()},
+ promo(){const d=S.dr,c=$('#pr').value.trim().toUpperCase();if(!c){d.code='';d.dis=0;return draw()}const r=promoCalc(c,d.g,d.g.p[d.i]);if(r[0]){d.code='';d.dis=0;toast(r[0]);return draw()}d.code=c;d.dis=r[1];toast('Promo diterapkan');draw()},
+ buat(){const d=S.dr,p=d.g.p[d.i];if(S.ph&&S.ph.s=='menunggu_pembayaran'&&S.ph._d===d)return;const t=mk({n:d.g.n+' '+p[0],id_t:d.idg,hj:p[2],mod:p[1],dis:d.dis,tot:Math.max(0,p[2]-d.dis),kp:d.code,u:S.me.e});t._d=d;S.ph=t;S.v='pay';draw()},
+ paid(d){const t=S.ph;if(d.k=='ok'){log(t,'dibayar');toast('Pembayaran berhasil');topup(t);S.sel=t.id;S.v='tx';draw()}else{log(t,'dibatalkan');toast(d.k=='gagal'?'Pembayaran gagal. Transaksi dibatalkan.':'Pembayaran kedaluwarsa. Transaksi dibatalkan.');S.v='hist';S.tab='hist';draw()}}});
+function hist(){const u=S.me.e,a=S.txs.filter(t=>t.k=='online'&&t.u==u),o=S.ords.filter(x=>x.by==u||x.sid==u);return `<h2>Riwayat transaksi</h2>${a.length?a.slice().reverse().map(t=>`<div class="card row"><div><b>${t.n}</b><div class="mut">${t.no} · ${rp(t.tot)}</div></div><div>${st(t.s)} <button data-a="tx" data-k="${t.id}">Detail</button></div></div>`).join(''):'<p class="card mut">Belum ada transaksi. Pilih game di Beranda untuk top up.</p>'}
+<h2>Riwayat marketplace</h2>${o.length?o.map(x=>`<div class="card row"><div><b>${x.l}</b><div class="mut">${x.id} · ${rp(x.h)} · ${x.by==u?'beli':'jual'}</div></div>${st(x.s)}</div>`).join(''):'<p class="card mut">Belum ada transaksi marketplace.</p>'}`}
+function notif(){const r=S.role=='penjual'?['penjual','customer']:[S.role],a=S.nt.filter(n=>r.includes(n.to)).reverse(),h=`<h2>Notifikasi</h2>${a.length?a.map(n=>`<div class="card">${n.rd?'':'● '}<b>${n.t}</b><div class="mut">${n.d}</div></div>`).join(''):'<p class="card mut">Belum ada notifikasi.</p>'}`;a.forEach(n=>n.rd=1);return h}
+// ---- P2P
+function p2p(){const f=S.pf,l=S.lst.filter(x=>x.st=='aktif'&&x.t.toLowerCase().includes(S.pq.toLowerCase())&&(!f.j||x.j==f.j)&&(!f.g||x.gid==f.g)&&(!f.a||x.h>=+f.a)&&(!f.b||x.h<=+f.b));
+return `<h2>Marketplace P2P</h2><input id="pq" placeholder="Cari listing" value="${S.pq}"><div class="g"><select id="fj"><option value="">Semua jenis</option>${['akun','item','jasa'].map(j=>`<option ${f.j==j?'selected':''}>${j}</option>`).join('')}</select><select id="fg"><option value="">Semua game</option>${GAMES.map(g=>`<option value="${g.id}" ${f.g==g.id?'selected':''}>${g.n}</option>`).join('')}</select><input id="fa" inputmode="numeric" placeholder="Harga min" value="${f.a}"><input id="fb" inputmode="numeric" placeholder="Harga maks" value="${f.b}"></div><button style="width:100%" data-a="pcari">Terapkan filter</button>
+${l.map(x=>`<div class="card row"><div><b>${x.t}</b><div class="mut">${x.j} · ${gname(x.gid)} · ${x.rs.length?'★ '+avg(x.rs).toFixed(1)+' ('+x.rs.length+' ulasan)':'belum ada ulasan'}</div><div class="mut">Penjual: ${(S.users.find(u=>u.e==x.sid)||{}).n} · ${x.d||''}</div><b>${rp(x.h)}</b></div><button class="p" data-a="beli" data-k="${x.id}">Beli</button></div>`).join('')||'<p class="card mut">Listing tidak ditemukan.</p>'}
+<h2>Pesanan saya</h2>${ords('customer')}${S.me.ver=='valid'?'':'<button style="width:100%" data-a="tab" data-k="verif">Jadi penjual: ajukan verifikasi</button>'}`}
+function ords(who){const u=S.me.e,o=S.ords.filter(x=>who=='customer'?x.by==u:x.sid==u);return o.length?o.map(x=>`<div class="card"><div class="row"><b>${x.l}</b>${st(x.s)}</div><div class="mut">${x.id} · ${rp(x.h)}</div>
+${who=='customer'&&x.s=='menunggu_pembayaran'?`<button class="p" style="width:100%;margin-top:8px" data-a="p2pay" data-k="${x.id}">Bayar</button>`:''}
+${who=='customer'&&x.s=='dikirim'?`<div class="g" style="margin-top:8px"><button class="p" data-a="konf" data-k="${x.id}">Konfirmasi diterima</button><button data-a="komp" data-k="${x.id}">Komplain</button></div>`:''}
+${who=='customer'&&x.s=='dana_ditahan'?'<p class="mut">Dana ditahan escrow. Menunggu penjual mengirim.</p>':''}
+${who=='customer'&&x.s=='selesai'&&!x.rv?`<div class="g"><select id="rt${x.id}">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join('')}</select><input id="rc${x.id}" placeholder="Komentar (maks. 300)"></div><button style="width:100%" data-a="rev" data-k="${x.id}">Kirim ulasan</button>`:''}
+${x.rv?`<p class="mut">Ulasan Anda: ★ ${x.rv.r} ${x.rv.c}</p>`:''}
+${who=='penjual'&&x.s=='dana_ditahan'?`<button class="p" style="width:100%;margin-top:8px" data-a="kirim" data-k="${x.id}">Tandai terkirim</button>`:''}
+${x.cair?`<p class="mut">Komisi ${rp(x.cm)} · dana penjual ${rp(x.cair)}</p>`:''}</div>`).join(''):'<p class="card mut">Belum ada pesanan.</p>'}
+function p2pay(){const o=S.ords.find(x=>x.id==S.sel);return `<h2>Pembayaran escrow</h2><div class="card"><b>${o.l}</b><div class="big">${rp(o.h)}</div><div class="mut">Dana ditahan sampai Anda konfirmasi barang/jasa diterima.</div></div><div class="card"><b>Escrow (simulasi)</b><div class="g" style="margin-top:8px"><button class="p" data-a="p2paid" data-k="ok">Bayar berhasil</button><button class="d" data-a="p2paid" data-k="gagal">Bayar gagal</button></div><button style="width:100%;margin-top:8px" data-a="p2paid" data-k="exp">Kedaluwarsa</button></div>`}
+Object.assign(A,{pcari(){const g=id=>$(id)?$(id).value:'';if($('#pq'))S.pq=$('#pq').value;if($('#fj'))S.pf={j:g('#fj'),g:g('#fg'),a:g('#fa'),b:g('#fb')};draw()},
+ beli(d){const l=S.lst.find(x=>x.id==d.k);if(l.sid==S.me.e)return toast('Anda tidak dapat membeli listing sendiri.');if(l.busy)return toast('Listing sedang diproses pembeli lain.');l.busy=1;const o={id:'P2P-'+String(S.ords.length+1).padStart(3,'0'),l:l.t,h:l.h,lid:l.id,log:[],by:S.me.e,sid:l.sid};log(o,'menunggu_pembayaran');S.ords.push(o);S.sel=o.id;S.v='p2pay';draw()},
+ p2pay(d){S.sel=d.k;S.v='p2pay';draw()},
+ p2paid(d){const o=S.ords.find(x=>x.id==S.sel);if(d.k=='ok'){log(o,'dana_ditahan');toast('Dana '+rp(o.h)+' ditahan escrow');S.v='p2p'}else{log(o,'dibatalkan');S.lst.find(x=>x.id==o.lid).busy=0;toast('Pembayaran tidak berhasil. Pesanan dibatalkan.');S.v='p2p'}draw()},
+ kirim(d){const o=S.ords.find(x=>x.id==d.k);if(o.s!='dana_ditahan')return;log(o,'dikirim');toast('Pesanan ditandai terkirim');draw()},
+ konf(d){const o=S.ords.find(x=>x.id==d.k);if(o.s!='dikirim')return;o.cm=o.h*S.kmp/100;o.cair=o.h-o.cm;log(o,'selesai');toast('Dana dicairkan ke penjual: '+rp(o.cair));draw()},
+ rev(d){const o=S.ords.find(x=>x.id==d.k);if(o.s!='selesai'||o.rv)return toast('Ulasan hanya sekali pada pesanan selesai.');const r=+$('#rt'+d.k).value,c=$('#rc'+d.k).value.trim();if(r<1||r>5)return toast('Rating harus 1 sampai 5.');if(c.length>300)return toast('Komentar maksimal 300 karakter.');o.rv={r,c};S.lst.find(x=>x.id==o.lid).rs.push(r);toast('Ulasan tersimpan');draw()},
+ kirimkomp(){const al=$('#al').value.trim();if(!al)return toast('Alasan komplain wajib diisi.');const o=S.ords.find(x=>x.id==S.sel);log(o,'dispute');S.disp.push({o,al,img:snapImg});snapImg=null;toast('Komplain terkirim. Dana tetap ditahan.');S.v='p2p';draw()},
+ bantah(d){const x=S.disp.find(q=>q.o.id==d.k),t=$('#bn'+d.k).value.trim();if(!t)return toast('Isi bantahan terlebih dulu.');x.bn=t;x.bi=snapImg;snapImg=null;toast('Bantahan terkirim ke admin');draw()},
+ ajuverif(){const n=$('#nid').value.trim();if(!/^\d{16}$/.test(n))return toast('Nomor identitas harus 16 digit.');if(!snapImg)return toast('Ambil foto identitas terlebih dulu.');S.vq.push({u:S.me.e,n,img:snapImg,s:'diajukan',tgl:NOW()});S.me.ver='diajukan';snapImg=null;toast('Pengajuan terkirim. Menunggu admin.');draw()},
+ listing(){const m=S.me;if(m.ver!='valid')return toast('Hanya penjual terverifikasi yang dapat membuat listing.');const t=$('#lt').value.trim(),h=+$('#lh').value,d=$('#ld').value.trim();if(!t||!d||!(h>0))return toast('Judul, deskripsi, dan harga wajib diisi dengan benar.');if(!snapImg)return toast('Lampirkan bukti kepemilikan (foto).');S.lst.push({id:S.lst.length+1,t,h,j:$('#lj').value,gid:+$('#lg').value,d,rs:[],sid:m.e,st:'menunggu',img:snapImg});snapImg=null;toast('Listing tersimpan dan menunggu moderasi');draw()}});
+function sell(){const u=S.me.e,dd=S.disp.filter(d=>d.o.sid==u&&d.o.s=='dispute');return `<h2>Pesanan masuk</h2>${ords('penjual')}${dd.map(d=>`<div class="card"><b>Komplain ${d.o.id}</b><div class="mut">${d.al}</div>${d.bn?`<p class="mut">Bantahan terkirim: ${d.bn}</p>`:`<input id="bn${d.o.id}" placeholder="Bantahan Anda"><div id="cam"></div><div class="g"><button data-a="cam">Kamera</button><button data-a="snap">Foto bukti</button></div><button class="p" style="width:100%;margin-top:8px" data-a="bantah" data-k="${d.o.id}">Kirim bantahan</button>`}</div>`).join('')}`}
+function lst(){const m=S.me;return `<h2>Listing saya</h2>${S.lst.filter(x=>x.sid==m.e).map(x=>`<div class="card row"><div><b>${x.t}</b><div class="mut">${x.j} · ${rp(x.h)}</div></div>${st(x.st=='aktif'?'selesai':x.st=='ditolak'?'gagal':'diproses')}</div>`).join('')}
+<div class="card"><b>Buat listing</b><input id="lt" placeholder="Judul"><div class="g"><select id="lj"><option>akun</option><option>item</option><option>jasa</option></select><select id="lg">${GAMES.map(g=>`<option value="${g.id}">${g.n}</option>`).join('')}</select></div><input id="ld" placeholder="Deskripsi"><input id="lh" inputmode="numeric" placeholder="Harga (Rp)"><p class="mut">Bukti kepemilikan:</p><div id="cam"></div><div class="g"><button data-a="cam">Kamera</button><button data-a="snap">Ambil foto</button></div><button class="p" style="width:100%;margin-top:8px" data-a="listing">Simpan listing</button></div>`}
+function verif(){const m=S.me;return `<h2>Verifikasi penjual</h2><div class="card">Status: <span class="st ${m.ver=='valid'?'selesai':m.ver=='ditolak'?'gagal':'diproses'}">${m.ver}</span>${m.alasan?`<div class="mut">Alasan: ${m.alasan}</div>`:''}${m.ver=='valid'?'':`<label class="mut">Nomor identitas (16 digit)</label><input id="nid" inputmode="numeric"><div id="cam"></div><div class="g"><button data-a="cam">Buka kamera</button><button data-a="snap">Foto identitas</button></div><button class="p" style="width:100%;margin-top:8px" data-a="ajuverif">Ajukan verifikasi</button>`}</div>`}
+// ---- POS
+function pos(){const q=S.pq.toLowerCase();return `<div class="card"><div class="mut">${S.me.n} · Saldo deposit</div><div class="big">${rp(S.saldo)}</div><div class="row"><span class="mut">${S.on?'Online':'Offline'} · antrean ${S.queue.length} · sinkron ${S.sync}</span></div><div class="g" style="margin-top:8px"><button data-a="refresh">Refresh</button><button data-a="net">${S.on?'Simulasi offline':'Kembali online'}</button></div><button style="width:100%;margin-top:8px" data-a="tab" data-k="sm">Struk manual</button></div>
+<h2>Produk digital</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${['Semua',...KATP].map(c=>`<button class="${S.pc==c?'p':''}" style="min-height:34px;padding:0 10px" data-a="pcat" data-k="${c}">${c}</button>`).join('')}</div>
+<input id="pq" placeholder="Cari nama atau kode, mis. TSEL50" value="${S.pq}"><button data-a="pcari" style="width:100%">Cari</button>
+${POSP.filter(p=>(S.pc=='Semua'||p[2]==S.pc)&&(p[0]+p[1]).toLowerCase().includes(q)).map(p=>`<div class="card row"><div><b>${p[1]}</b><div class="mut">${p[0]} · ${p[2]} · <span class="st selesai">Aktif</span></div></div><button class="p" data-a="posco" data-k="${p[0]}">Pilih</button></div>`).join('')||'<p class="card mut">Produk tidak ditemukan.</p>'}`}
+function posh(){const a=S.txs.filter(t=>t.k=='pos'&&t.ag==S.me.e);return `<h2>Riwayat POS</h2>${a.length?a.slice().reverse().map(t=>`<div class="card row"><div><b>${t.n}</b><div class="mut">${t.no} · ${rp(t.tot)}</div></div>${st(t.s)}</div>`).join(''):'<p class="card mut">Belum ada transaksi POS.</p>'}`}
+function struk(){const t=S.rcp,m=S.me;return `<h2>Struk pembayaran</h2><div class="rc"><b>${m.n.toUpperCase()}</b><br>${m.kota} · Telp ${m.tel}<hr>${t.no}<br>${NOW()}<br>Kasir: ${m.e}<br>Status: <b>${t.s.toUpperCase()}</b><hr>${t.n}<br>Tujuan ${t.id_t}<br>SN ${t.sn||'-'}<hr>TOTAL ${rp(t.tot)}<br>Bayar: ${t.mb||'CASH'}</div><div class="g" style="margin-top:10px"><button class="p" data-a="print">Print</button><button data-a="tab" data-k="pos">Tutup</button></div>`}
+function sm(){return `<button data-a="tab" data-k="pos">← Kembali</button><h2>Struk manual</h2><label class="mut">Produk</label><input id="mp"><label class="mut">Nomor tujuan</label><input id="mt" inputmode="numeric"><label class="mut">Harga</label><input id="mh" inputmode="numeric"><label class="mut">Metode bayar</label><select id="mm"><option>CASH</option><option>TRANSFER</option></select><button class="p" style="width:100%" data-a="smbuat">Buat struk</button>`}
+const _pr=A.proses;
+Object.assign(A,{pcat(d){S.pc=d.k;draw()},refresh(){S.sync=NOW();toast('Saldo dan sinkron diperbarui');draw()},
+ smbuat(){const p=$('#mp').value.trim(),t=$('#mt').value.trim(),h=+$('#mh').value;if(!p||!t||!(h>0))return toast('Produk, nomor tujuan, dan harga wajib diisi.');S.rcp={no:'MAN-'+String(S.seq++).padStart(4,'0'),s:'berhasil',n:p,id_t:t,tot:h,mb:$('#mm').value};S.v='struk';draw()},
+ proses(){const b=S.saldo,n=S.txs.length;_pr();if(S.txs.length>n){const t=S.txs[S.txs.length-1];t.ag=S.me.e;S.mut.push({a:S.me.e,j:'debit',v:b-S.saldo,sa:S.saldo,t:NOW()})}}});
+Object.assign(V,{home,fav,game,sum,hist,notif,p2p,p2pay,sell,lst,verif,pos,posh,struk,sm});
+
+</script>
+<script>
+/* ===== REV B: backoffice + persistensi ===== */
+const num=v=>/^\d+(\.\d+)?$/.test(String(v).trim())&&+v>0;
+function adm(){const f=S.af,a=S.txs.filter(t=>(!f.s||t.s==f.s)&&(!f.k||t.k==f.k));
+return `<h2>Pemantauan transaksi</h2>${S.txs.some(t=>t.s=='tertunda'||t.s=='gagal')?'<div class="card" style="border-color:var(--bad)"><b>Peringatan:</b> ada transaksi tertunda atau gagal. Tindak lanjuti di bawah.</div>':''}
+<div class="g"><select id="fs"><option value="">Semua status</option>${['menunggu_pembayaran','dibayar','diproses','berhasil','tertunda','gagal','dibatalkan','refund'].map(s=>`<option ${f.s==s?'selected':''}>${s}</option>`).join('')}</select><select id="fk"><option value="">Semua kanal</option><option ${f.k=='online'?'selected':''}>online</option><option ${f.k=='pos'?'selected':''}>pos</option></select></div><button style="width:100%" data-a="afil">Terapkan filter</button>
+${a.length?a.slice().reverse().map(t=>`<div class="card"><div class="row"><div><b>${t.n}</b><div class="mut">${t.no} · ${t.k} · ${rp(t.tot)}</div></div>${st(t.s)}</div>${t.s=='tertunda'||t.s=='gagal'?`<div class="g" style="margin-top:8px"><button class="p" data-a="retry" data-k="${t.id}">Cek dan proses ulang</button><button class="d" data-a="refund" data-k="${t.id}">Batal dan refund</button></div>`:''}${t.s=='refund'?`<div class="mut">Refund: ${t.rf||'berhasil'} (simulasi payment gateway)</div>${t.rf=='gagal'?`<button class="d" style="width:100%;margin-top:6px" data-a="refund" data-k="${t.id}">Ulangi refund</button>`:''}`:''}</div>`).join(''):'<p class="card mut">Tidak ada transaksi pada filter ini.</p>'}`}
+function prod(){return `<h2>Game dan produk</h2>${GAMES.map(g=>`<div class="card"><div class="row"><b>${g.n}</b><button data-a="gtog" data-k="${g.id}">${g.on?'Nonaktifkan':'Aktifkan'}</button></div><div class="mut">${g.c} · ${g.on?'aktif':'nonaktif'}</div>${g.p.map((p,i)=>`<div class="mut" style="margin-top:6px">${p[4]} · ${p[0]} · margin ${rp(p[2]-p[1])}</div><div class="row"><input id="b${g.id}_${i}" value="${p[1]}" aria-label="Harga beli" inputmode="numeric" style="margin:0"><input id="j${g.id}_${i}" value="${p[2]}" aria-label="Harga jual" inputmode="numeric" style="margin:0"><button data-a="psave" data-k="${g.id}|${i}">Simpan</button><button data-a="ptog" data-k="${g.id}|${i}">${p[3]?'Sembunyikan':'Tampilkan'}</button></div>`).join('')}</div>`).join('')}
+<div class="card"><b>Tambah game / nominal</b><select id="ng"><option value="0">(Game baru)</option>${GAMES.map(g=>`<option value="${g.id}">${g.n}</option>`).join('')}</select><input id="nn" placeholder="Nama game baru"><select id="nc"><option>Game</option><option>Voucher</option></select><input id="nv" placeholder="Nama nominal, mis. 100 Diamond"><input id="nk" placeholder="Kode produk unik"><div class="g"><input id="nb" inputmode="numeric" placeholder="Harga beli"><input id="nj" inputmode="numeric" placeholder="Harga jual"></div><button class="p" style="width:100%" data-a="padd">Simpan</button></div>`}
+const SUPDUMMY=[{kode_produk:'FF720',nama_layanan:'Free Fire',nama_produk:'720 Diamond',harga_beli:90000,status_tersedia:true},{kode_produk:'ML1500',nama_layanan:'Mobile Legends',nama_produk:'1500 Diamond',harga_beli:330000,status_tersedia:true},{kode_produk:'BAD1',nama_layanan:'Valorant',nama_produk:'2000 Points',harga_beli:'abc',status_tersedia:true}];
+const supOk=r=>r.kode_produk&&r.nama_layanan&&r.nama_produk&&num(r.harga_beli);
+function sup(){return `<button data-a="tab" data-k="more">← Lainnya</button><h2>Sinkronisasi produk supplier</h2><div class="card"><div class="g"><button class="p" data-a="supload">Muat berkas dummy</button><label class="opt" style="margin:0">Impor <input type="file" id="sf" accept=".json,.csv"></label></div><p class="mut">Kolom: kode_produk, nama_layanan, nama_produk, harga_beli, status_tersedia.</p></div>
+${S.sq.map((r,i)=>`<div class="card row"><div><b>${r.kode_produk||'(kosong)'}</b> ${r.nama_layanan||''} ${r.nama_produk||''}<div class="mut">Harga beli ${r.harga_beli}</div></div>${st(supOk(r)?'selesai':'gagal')}</div>`).join('')}
+${S.sq.length?'<div class="g"><button class="p" data-a="sterima">Terima yang valid</button><button data-a="sulang">Minta kirim ulang</button></div>':''}`}
+function promo(){return `<button data-a="tab" data-k="more">← Lainnya</button><h2>Promo</h2>${S.promos.map(p=>`<div class="card row"><div><b>${p.k}</b> ${p.t=='pct'?p.v+'%':rp(p.v)}<div class="mut">${p.a} s.d. ${p.b} · ${p.g?gname(p.g):'semua produk'}</div></div><div>${st(p.s=='aktif'?'selesai':'gagal')} <button data-a="prtog" data-k="${p.k}">${p.s=='aktif'?'Nonaktifkan':'Aktifkan'}</button></div></div>`).join('')}
+<div class="card"><b>Buat promo</b><input id="pk" placeholder="Kode promo"><div class="g"><select id="pt"><option value="pct">Persen</option><option value="nom">Nominal</option></select><input id="pv" inputmode="numeric" placeholder="Nilai"></div><div class="g"><input id="pa" type="date" aria-label="Mulai"><input id="pb" type="date" aria-label="Selesai"></div><select id="pg"><option value="0">Semua produk</option>${GAMES.map(g=>`<option value="${g.id}">${g.n}</option>`).join('')}</select><button class="p" style="width:100%" data-a="prbuat">Simpan promo</button></div>`}
+function cust(){return `<button data-a="tab" data-k="more">← Lainnya</button><h2>Data customer</h2>${S.users.filter(u=>u.r=='customer'||u.r=='penjual').map(u=>`<div class="card"><div class="row"><div><b>${u.n}</b><div class="mut">${u.e} · ${u.h}</div></div>${st(u.s=='aktif'?'selesai':'gagal')}</div><div class="row"><select id="us${u.e}" style="margin:0">${['aktif','nonaktif','diblokir'].map(s=>`<option ${u.s==s?'selected':''}>${s}</option>`).join('')}</select><button data-a="ustat" data-k="${u.e}">Simpan status</button></div></div>`).join('')}`}
+function agen(){return `<button data-a="tab" data-k="more">← Lainnya</button><h2>Agen dan saldo deposit</h2>${S.users.filter(u=>u.r=='agen').map(u=>`<div class="card"><div class="row"><div><b>${u.n}</b><div class="mut">${u.e}</div></div><div><b>${rp(u.saldo)}</b> ${st(u.s=='aktif'?'selesai':'gagal')}</div></div><div class="row"><input id="is${u.e}" inputmode="numeric" placeholder="Isi saldo (Rp)" style="margin:0"><button class="p" data-a="isi" data-k="${u.e}">Isi saldo</button><button data-a="atog" data-k="${u.e}">${u.s=='aktif'?'Nonaktifkan':'Aktifkan'}</button></div></div>`).join('')}
+<div class="card"><b>Tambah agen</b><input id="an" placeholder="Nama toko"><input id="ae" type="email" placeholder="Email"><input id="ap" type="password" placeholder="Kata sandi"><button class="p" style="width:100%" data-a="atambah">Tambah agen</button></div><h2>Mutasi deposit</h2>${S.mut.slice().reverse().map(m=>`<div class="card row"><div><b>${m.j}</b><div class="mut">${m.a} · ${m.t}</div></div><div>${rp(m.v)}<div class="mut">saldo ${rp(m.sa)}</div></div></div>`).join('')||'<p class="card mut">Belum ada mutasi.</p>'}`}
+function mod(){return `<h2>Verifikasi penjual</h2>${S.vq.filter(v=>v.s=='diajukan').map(v=>`<div class="card"><b>${v.u}</b><div class="mut">NIK ${v.n} · ${v.tgl}</div><img class="snap" src="${v.img}" alt="Foto identitas"><input id="al${v.u}" placeholder="Alasan (wajib bila ditolak)"><div class="g"><button class="p" data-a="vok" data-k="${v.u}">Valid</button><button class="d" data-a="vno" data-k="${v.u}">Tolak</button></div></div>`).join('')||'<p class="card mut">Tidak ada pengajuan.</p>'}
+<h2>Moderasi listing</h2>${S.lst.filter(l=>l.st=='menunggu').map(l=>`<div class="card"><b>${l.t}</b><div class="mut">${l.j} · ${rp(l.h)} · ${l.sid}</div>${l.img?`<img class="snap" src="${l.img}" alt="Bukti">`:''}<div class="g"><button class="p" data-a="lok" data-k="${l.id}">Setujui</button><button class="d" data-a="lno" data-k="${l.id}">Tolak</button></div></div>`).join('')||'<p class="card mut">Tidak ada listing menunggu.</p>'}`}
+function dsp(){return `<h2>Mediasi sengketa</h2>${S.disp.length?S.disp.map(d=>`<div class="card"><div class="row"><b>${d.o.l}</b>${st(d.o.s)}</div><div class="mut">Komplain pembeli: ${d.al}</div>${d.img?`<img class="snap" src="${d.img}" alt="Bukti pembeli">`:''}${d.bn?`<div class="mut" style="margin-top:6px">Bantahan penjual: ${d.bn}</div>${d.bi?`<img class="snap" src="${d.bi}" alt="Bukti penjual">`:''}`:'<div class="mut">Penjual belum membantah.</div>'}${d.o.s=='dispute'?`<div class="g" style="margin-top:8px"><button class="d" data-a="putus" data-k="${d.o.id}|r">Refund pembeli</button><button class="p" data-a="putus" data-k="${d.o.id}|c">Cairkan ke penjual</button></div>`:'<p class="mut">Sengketa selesai.</p>'}</div>`).join(''):'<p class="card mut">Tidak ada sengketa.</p>'}`}
+function kom(){const o=S.ords,v=o.filter(x=>x.s=='selesai'),tot=v.reduce((a,x)=>a+x.h,0),km=v.reduce((a,x)=>a+(x.cm||0),0);return `<button data-a="tab" data-k="more">← Lainnya</button><h2>Komisi marketplace</h2><div class="card"><div class="mut">Komisi berlaku: ${S.kmp}%</div><div class="g"><input id="kp" inputmode="decimal" placeholder="Persen"><input id="kt" type="date"></div><button class="p" style="width:100%" data-a="ksave">Simpan komisi</button></div>${S.kom.map(k=>`<div class="card row"><span>${k.p}%</span><span class="mut">berlaku ${k.tgl}</span></div>`).join('')}
+<h2>Laporan marketplace</h2><div class="g"><div class="card"><div class="mut">Pesanan</div><div class="big">${o.length}</div></div><div class="card"><div class="mut">Nilai selesai</div><div class="big">${rp(tot)}</div></div></div><div class="card"><div class="mut">Komisi diterima</div><div class="big">${rp(km)}</div></div>`}
+function more(){return `<h2>Menu pengelolaan</h2>${[['sup','Sinkronisasi supplier'],['promo','Promo'],['cust','Data customer'],['agen','Agen dan deposit'],['kom','Komisi dan laporan P2P'],['rep','Laporan penjualan']].map(([k,n])=>`<button style="width:100%;margin:5px 0;text-align:left" data-a="tab" data-k="${k}">${n}</button>`).join('')}`}
+function rep(){const f=S.rf,a=S.txs.filter(t=>(!f.a||t.ts>=f.a)&&(!f.b||t.ts<=f.b)),ok=a.filter(t=>t.s=='berhasil'),jual=ok.reduce((x,t)=>x+t.tot,0),mar=ok.reduce((x,t)=>x+(t.tot-t.mod),0),km=S.ords.reduce((x,o)=>x+(o.cm||0),0),own=S.role=='owner';
+return `<h2>${own?'Dashboard owner (hanya lihat)':'Laporan penjualan'}</h2><div class="row" style="flex-wrap:wrap"><input id="ra" type="date" value="${f.a}" aria-label="Dari" style="margin:0"><input id="rb" type="date" value="${f.b}" aria-label="Sampai" style="margin:0"><button data-a="rfil">Terapkan</button></div>
+<div class="g"><div class="card"><div class="mut">Transaksi</div><div class="big">${a.length}</div></div><div class="card"><div class="mut">Berhasil</div><div class="big">${ok.length}</div></div><div class="card"><div class="mut">Penjualan</div><div class="big">${rp(jual)}</div></div><div class="card"><div class="mut">Pendapatan (margin)</div><div class="big">${rp(mar)}</div></div><div class="card"><div class="mut">Komisi P2P</div><div class="big">${rp(km)}</div></div><div class="card"><div class="mut">Tertunda/gagal</div><div class="big">${S.txs.filter(t=>t.s=='tertunda'||t.s=='gagal').length}</div></div></div>
+${a.length?'':'<p class="card mut">Tidak ada transaksi pada periode ini. Nilai laporan nol.</p>'}${a.map(t=>`<div class="card row"><div><b>${t.no}</b> ${t.k}<div class="mut">${t.n}${t.kp?' · promo '+t.kp:''}</div></div><div>${rp(t.tot)} ${st(t.s)}</div></div>`).join('')}`}
+Object.assign(V,{adm,prod,sup,promo,cust,agen,mod,dsp,kom,more,rep});
+Object.assign(A,{afil(){S.af={s:$('#fs').value,k:$('#fk').value};draw()},rfil(){S.rf={a:$('#ra').value,b:$('#rb').value};draw()},
+ retry(d){const t=tx(d.k);if(S.sup=='gagal'&&!d._f){}t.sn='SN'+Math.floor(Math.random()*1e8);log(t,'berhasil');toast('Status supplier dicek, top up berhasil');draw()},
+ refund(d){const t=tx(d.k);log(t,'refund');toast('Refund '+rp(t.tot)+' diproses payment gateway (simulasi)');draw()},
+ gtog(d){const g=GAMES.find(x=>x.id==d.k);g.on=!g.on;toast(g.n+(g.on?' diaktifkan':' dinonaktifkan'));draw()},
+ psave(d){const[g,i]=d.k.split('|'),p=GAMES.find(x=>x.id==g).p[i],b=$('#b'+g+'_'+i).value,j=$('#j'+g+'_'+i).value;if(!num(b)||!num(j))return toast('Harga harus berupa angka positif.');p[1]=+b;p[2]=+j;toast('Harga disimpan. Margin '+rp(p[2]-p[1]));draw()},
+ ptog(d){const[g,i]=d.k.split('|'),p=GAMES.find(x=>x.id==g).p[i];p[3]=!p[3];toast(p[3]?'Produk ditampilkan':'Produk disembunyikan dari katalog');draw()},
+ padd(){const gid=+$('#ng').value,nv=$('#nv').value.trim(),nk=$('#nk').value.trim().toUpperCase(),b=$('#nb').value,j=$('#nj').value;if(!nv||!nk)return toast('Nama nominal dan kode produk wajib diisi.');if(!num(b)||!num(j))return toast('Harga harus berupa angka positif.');if(GAMES.some(g=>g.p.some(p=>p[4]==nk)))return toast('Kode produk sudah dipakai.');
+  let g=GAMES.find(x=>x.id==gid);if(!g){const n=$('#nn').value.trim();if(!n)return toast('Nama game baru wajib diisi.');g={id:Math.max(...GAMES.map(x=>x.id))+1,n,c:$('#nc').value,p:[],on:true};GAMES.push(g)}g.p.push([nv,+b,+j,true,nk]);toast('Produk tersimpan');draw()},
+ supload(){S.sq=JSON.parse(JSON.stringify(SUPDUMMY));draw()},
+ sterima(){let n=0;S.sq.filter(supOk).forEach(r=>{let g=GAMES.find(x=>x.n==r.nama_layanan);if(!g){g={id:Math.max(...GAMES.map(x=>x.id))+1,n:r.nama_layanan,c:'Game',p:[],on:true};GAMES.push(g)}const ex=g.p.find(p=>p[4]==r.kode_produk),b=+r.harga_beli,j=Math.round(b*1.1/100)*100;if(ex){ex[1]=b;ex[2]=j;ex[3]=String(r.status_tersedia)!='false'}else g.p.push([r.nama_produk,b,j,String(r.status_tersedia)!='false',r.kode_produk]);n++});S.sq=S.sq.filter(r=>!supOk(r));toast(n+' produk diterima (harga jual = beli + 10%) dan tampil di katalog');draw()},
+ sulang(){const n=S.sq.filter(r=>!supOk(r)).length;if(!n)return toast('Tidak ada data tidak valid.');S.nt.push({to:'admin',t:'Permintaan kirim ulang data ke supplier ('+n+' baris)',d:NOW(),rd:0});S.sq=S.sq.filter(supOk);toast('Permintaan kirim ulang tercatat ('+n+' baris)');draw()},
+ prtog(d){const p=S.promos.find(x=>x.k==d.k);p.s=p.s=='aktif'?'nonaktif':'aktif';draw()},
+ prbuat(){const k=$('#pk').value.trim().toUpperCase(),t=$('#pt').value,v=$('#pv').value,a=$('#pa').value,b=$('#pb').value;if(!k||!a||!b)return toast('Kode dan tanggal wajib diisi.');if(S.promos.some(p=>p.k==k))return toast('Kode promo sudah ada.');if(b<a)return toast('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');if(!num(v)||(t=='pct'&&+v>100))return toast('Nilai tidak valid (persen maksimal 100).');S.promos.push({k,t,v:+v,a,b,g:+$('#pg').value,s:'aktif'});toast('Promo tersimpan');draw()},
+ ustat(d){const u=S.users.find(x=>x.e==d.k);u.s=document.getElementById('us'+d.k).value;toast('Status '+u.n+': '+u.s);draw()},
+ isi(d){const u=S.users.find(x=>x.e==d.k),v=document.getElementById('is'+d.k).value;if(!num(v))return toast('Nominal tidak valid.');u.saldo+=+v;S.mut.push({a:u.e,j:'isi_saldo',v:+v,sa:u.saldo,t:NOW()});toast('Saldo bertambah '+rp(+v));draw()},
+ atog(d){const u=S.users.find(x=>x.e==d.k);u.s=u.s=='aktif'?'nonaktif':'aktif';draw()},
+ atambah(){const n=$('#an').value.trim(),e=$('#ae').value.trim().toLowerCase(),p=$('#ap').value;if(!n||!/^\S+@\S+\.\S+$/.test(e)||p.length<6)return toast('Nama, email valid, dan kata sandi min. 6 karakter wajib diisi.');if(S.users.some(u=>u.e==e))return toast('Email sudah terdaftar.');S.users.push({e,h:'0'+Date.now().toString().slice(-10),pw:p,n,r:'agen',s:'aktif',saldo:0,kota:'Malang',tel:'-'});toast('Agen ditambahkan');draw()},
+ vok(d){const v=S.vq.find(x=>x.u==d.k&&x.s=='diajukan'),u=S.users.find(x=>x.e==d.k);v.s='valid';u.ver='valid';u.r='penjual';S.nt.push({to:'customer',t:'Verifikasi penjual disetujui',d:NOW(),rd:0});toast('Penjual diverifikasi');draw()},
+ vno(d){const al=document.getElementById('al'+d.k).value.trim();if(!al)return toast('Alasan penolakan wajib diisi.');const v=S.vq.find(x=>x.u==d.k&&x.s=='diajukan'),u=S.users.find(x=>x.e==d.k);v.s='ditolak';u.ver='ditolak';u.alasan=al;S.nt.push({to:'customer',t:'Verifikasi ditolak: '+al,d:NOW(),rd:0});toast('Pengajuan ditolak');draw()},
+ lok(d){S.lst.find(l=>l.id==d.k).st='aktif';toast('Listing disetujui dan tayang');draw()},
+ lno(d){S.lst.find(l=>l.id==d.k).st='ditolak';toast('Listing ditolak');draw()},
+ putus(d){const[id,k]=d.k.split('|'),o=S.ords.find(x=>x.id==id);if(o.s!='dispute')return;if(k=='r'){log(o,'refund');S.lst.find(l=>l.id==o.lid).busy=0;toast('Dana dikembalikan ke pembeli')}else{o.cm=o.h*S.kmp/100;o.cair=o.h-o.cm;log(o,'selesai');toast('Dana dicairkan ke penjual')}draw()},
+ ksave(){const p=$('#kp').value,t=$('#kt').value||TODAY;if(!(+p>=0&&+p<=100)||p==='')return toast('Persentase harus 0 sampai 100.');S.kmp=+p;S.kom.push({p:+p,tgl:t});toast('Komisi disimpan: '+p+'%');draw()}});
+// ---- persistensi
+const KEYS=['tmo','rfs','fav','txs','ords','lst','users','nt','promos','mut','vq','kom','kmp','seq','sup','on','sync'];
+function save(){try{const o={};KEYS.forEach(k=>o[k]=S[k]);o.G=GAMES;o._s=S._s;o.disp=S.disp.map(d=>({...d,o:d.o.id}));o.queue=S.queue.map(t=>t.id);o.me=S.me&&S.me.e;localStorage.setItem('nextop',JSON.stringify(o))}catch(e){}}
+(function(){try{const o=JSON.parse(localStorage.getItem('nextop')||'null');if(!o)return;KEYS.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});GAMES.splice(0,GAMES.length,...o.G);S._s=o._s;S.disp=o.disp.map(d=>({...d,o:S.ords.find(x=>x.id==d.o)})).filter(d=>d.o);S.queue=o.queue.map(i=>S.txs.find(t=>t.id==i)).filter(Boolean);S.on=navigator.onLine?S.on:false;if(o.me){S.me=S.users.find(u=>u.e==o.me);if(S.me){S.role=S.me.r;const f=ROLES[S.role][1][0][0];S.v=f;S.tab=f}}}catch(e){}})();
+draw();
+
+</script>
+
+<script>
+/* ===== REV C ===== */
+const METODE={'Virtual Account':'Transfer ke nomor VA 8808 1234 5678 sebelum 24 jam.','E-Wallet':'Buka aplikasi e-wallet lalu setujui permintaan pembayaran.','QRIS':'Pindai kode QRIS dengan aplikasi pembayaran Anda.'};
+function pay(){const t=S.ph;return `<h2>Pembayaran</h2><div class="card"><b>${t.n}</b><div class="mut">${t.no} · ID ${t.id_t}</div><div class="big">${rp(t.tot)}</div>${t.dis?`<div class="mut">Harga ${rp(t.hj)} − promo ${rp(t.dis)}</div>`:''}</div>
+<div class="card"><b>Metode pembayaran</b><div class="g" style="margin-top:8px">${Object.keys(METODE).map(m=>`<button class="${S.met==m?'p':''}" data-a="met" data-k="${m}">${m}</button>`).join('')}</div>${S.met?`<p class="mut">Instruksi ${S.met}: ${METODE[S.met]}</p>`:'<p class="mut">Pilih metode untuk melihat instruksi.</p>'}</div>
+<div class="card"><b>Payment gateway (simulasi)</b><p class="mut">Pilih hasil pembayaran untuk menguji tiap cabang alur.</p><div class="g"><button class="p" data-a="paid" data-k="ok">Bayar berhasil</button><button class="d" data-a="paid" data-k="gagal">Bayar gagal</button></div><button style="width:100%;margin-top:8px" data-a="paid" data-k="exp">Kedaluwarsa</button></div>`}
+V.pay=pay;S.met='';
+A.met=d=>{S.met=d.k;draw()};
+const _rf=A.refund;A.refund=d=>{const t=tx(d.k);if(t.k=='pos'&&t.ag){const u=S.users.find(x=>x.e==t.ag);if(u){u.saldo+=t.mod;S.mut.push({a:u.e,j:'refund',v:t.mod,sa:u.saldo,t:NOW()})}}_rf(d)};
+draw();
+</script>
+
+<script>
+/* ===== REV D: refund bertahap, batas waktu supplier ===== */
+S.tmo=S.tmo||60000;S.rfs=S.rfs||'berhasil';
+A.refund=d=>{const t=tx(d.k);if(t.rf=='diproses')return;const first=t.s!='refund';if(first)log(t,'refund');t.rf='diproses';t.log.push(NOW()+' → refund diproses');draw();
+ setTimeout(()=>{if(S.rfs=='gagal'){t.rf='gagal';t.log.push(NOW()+' → refund gagal');toast('Refund gagal diproses. Admin dapat mengulang.')}
+  else{t.rf='berhasil';t.log.push(NOW()+' → refund berhasil');if(t.k=='pos'&&t.ag){const u=S.users.find(x=>x.e==t.ag);if(u){u.saldo+=t.mod;S.mut.push({a:u.e,j:'refund',v:t.mod,sa:u.saldo,t:NOW()})}}
+   if(t.k=='online')S.nt.push({to:'customer',t:t.no+': refund '+rp(t.tot)+' berhasil',d:NOW(),rd:0});toast('Refund '+rp(t.tot)+' berhasil (simulasi)')}draw()},800)};
+document.addEventListener('change',e=>{if(e.target.id=='tmo')S.tmo=+e.target.value;if(e.target.id=='rfs')S.rfs=e.target.value});
+draw();
+</script>
+</body></html>
