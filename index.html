@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="NexTop">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f4fb;--card:#fff;--ink:#14123a;--mut:#5d5f7e;--ac:#5b3df5;--ac2:#ffb400;--ok:#12805c;--bad:#c8264b;--ln:#dcdeef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0e24;--card:#1a1938;--ink:#ecebff;--mut:#a3a5c8;--ac:#8d78ff;--ln:#2f2e57;--ok:#3ecf9a;--bad:#ff6b8b}}
-:root[data-theme=dark]{--bg:#0f0e24;--card:#1a1938;--ink:#ecebff;--mut:#a3a5c8;--ac:#8d78ff;--ln:#2f2e57;--ok:#3ecf9a;--bad:#ff6b8b}
+:root{--bg:#f3f4fb;--card:#fff;--ink:#14123a;--mut:#5d5f7e;--ac:#5b3df5;--ac2:#ffb400;--ok:#12805c;--bad:#c8264b;--ln:#dcdeef;--on:#fff;--big:#8a5a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0e24;--card:#1a1938;--ink:#ecebff;--mut:#a3a5c8;--ac:#8d78ff;--ln:#2f2e57;--ok:#3ecf9a;--bad:#ff6b8b;--on:#0f0e24;--big:#ffb400}}
+:root[data-theme=dark]{--bg:#0f0e24;--card:#1a1938;--ink:#ecebff;--mut:#a3a5c8;--ac:#8d78ff;--ln:#2f2e57;--ok:#3ecf9a;--bad:#ff6b8b;--on:#0f0e24;--big:#ffb400}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Sora,system-ui,sans-serif}
 #app{max-width:480px;margin:auto;min-height:100vh;padding:0 14px 90px}
@@ -25,14 +25,14 @@ header b{font-size:20px;flex:1;letter-spacing:-.5px}header b i{color:var(--ac);f
 h2{font-size:17px;margin:14px 0 4px}
 button,select,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);cursor:pointer}
-button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
-button.d{background:var(--bad);color:#fff;border-color:var(--bad)}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+button.d{background:var(--bad);color:var(--on);border-color:var(--bad)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac2);outline-offset:1px}
 input,select{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);margin:4px 0 8px}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mut{color:var(--mut);font-size:13px}.big{font-size:26px;font-weight:700;color:var(--ac2)}
+.mut{color:var(--mut);font-size:13px}.big{font-size:26px;font-weight:700;color:var(--big)}
 .st{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600;background:var(--ln)}
-.berhasil,.selesai,.dicairkan{background:var(--ok);color:#fff}.gagal,.refund,.dispute,.dibatalkan{background:var(--bad);color:#fff}.tertunda,.diproses,.dana_ditahan{background:var(--ac2);color:#000}
+.berhasil,.selesai,.dicairkan{background:var(--ok);color:var(--on)}.gagal,.refund,.dispute,.dibatalkan{background:var(--bad);color:var(--on)}.tertunda,.diproses,.dana_ditahan{background:var(--ac2);color:#000}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav div{display:flex;max-width:480px;width:100%}nav button{flex:1;padding:0 2px;font-size:13px;border:0;border-radius:0;background:none;min-height:52px}nav .on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9;max-width:90%}
@@ -53,7 +53,7 @@ const PROMO={HEMAT10:{t:'pct',v:10,ok:1},LAMA5:{t:'nom',v:5000,ok:0}};
 const S={role:null,v:'home',tab:'home',fav:[2],txs:[],ords:[{id:'P2P-001',l:'Akun Mythic Glory MLBB',h:150000,s:'dikirim',by:'customer',log:[]}],
  lst:[{id:1,t:'Akun Mythic Glory MLBB',h:150000,j:'akun',r:4.8},{id:2,t:'Joki rank Epic ke Legend',h:80000,j:'jasa',r:4.5},{id:3,t:'Skin Valorant Reaver',h:120000,j:'item',r:5}],
  disp:[],saldo:100000,on:true,queue:[],sup:'berhasil',sel:null,ph:null,q:'',pq:'',pos:null,rcp:null,seq:1,verif:'belum'};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;navigator.vibrate&&navigator.vibrate(60);clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const toast=m=>{const t=$('#toast');t.textContent=(typeof hint=='function'?hint(m):m);t.hidden=false;navigator.vibrate&&navigator.vibrate(60);clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
 const st=s=>`<span class="st ${s}">${s.replace('_',' ')}</span>`;
 const tx=id=>S.txs.find(t=>t.id==id);
 const log=(o,s)=>{o.log.push(new Date().toLocaleTimeString('id-ID')+' → '+s);o.s=s;NT(o,s)};
@@ -356,5 +356,30 @@ A.refund=d=>{const t=tx(d.k);if(t.rf=='diproses')return;const first=t.s!='refund
    if(t.k=='online')S.nt.push({to:'customer',t:t.no+': refund '+rp(t.tot)+' berhasil',d:NOW(),rd:0});toast('Refund '+rp(t.tot)+' berhasil (simulasi)')}draw()},800)};
 document.addEventListener('change',e=>{if(e.target.id=='tmo')S.tmo=+e.target.value;if(e.target.id=='rfs')S.rfs=e.target.value});
 draw();
+</script>
+
+<script>
+/* ===== REV E: aksesibilitas ===== */
+(function(){const _d=draw;
+ draw=function(){_d();
+  document.querySelectorAll('#app input,#app select').forEach(i=>{if(i.getAttribute('aria-label')||(i.labels&&i.labels.length)||i.closest('label'))return;
+   let p=i.previousElementSibling,t='';while(p&&!t){if(p.tagName=='LABEL'&&p.textContent.trim())t=p.textContent.trim();p=p.previousElementSibling}
+   i.setAttribute('aria-label',t||i.placeholder||i.id||'isian')});
+  document.querySelectorAll('#app img:not([alt])').forEach(i=>i.setAttribute('alt','Gambar'))};
+ const t=document.getElementById('toast');t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.getElementById('app').setAttribute('role','main');
+ draw();})();
+</script>
+
+<script>
+/* ===== REV F: tema manual dan petunjuk tindakan pada pesan galat ===== */
+function hint(m){if(/(Coba|Isi |Periksa|Hubungi|Pilih|Ulangi|Perbaiki|Lengkapi|Gunakan|Silakan|Tunggu|Masuk dengan|Ambil|Lampirkan|Setujui|Kirim ulang|Terapkan|Klik|Ketuk)/i.test(m))return m;
+ const R=[[/Akses ditolak/,' Masuk dengan peran yang sesuai.'],[/Saldo kurang/,' Minta admin mengisi saldo atau pilih produk lain.'],[/diblokir|nonaktif/i,' Hubungi admin.'],[/sudah (terdaftar|dipakai|ada)|sudah diproses/i,' Gunakan data lain.'],[/wajib|belum diisi|terlebih dulu/i,' Lengkapi isian lalu coba lagi.'],[/salah/i,' Periksa data lalu coba lagi.'],[/tidak valid|harus|format|angka|Rating harus|0 sampai 100|lebih awal|minimal|maksimal/i,' Perbaiki isian lalu coba lagi.'],[/tidak (dikenal|berlaku|tersedia|ditemukan|dapat|boleh|ada)|di luar masa|hanya|sedang diproses|belum membantah/i,' Pilih opsi lain atau coba lagi nanti.'],[/gagal|dibatalkan|kedaluwarsa|tidak berhasil/i,' Silakan coba lagi atau pilih metode lain.']];
+ for(const[r,a] of R)if(r.test(m))return m+a;return m}
+(function(){const root=document.documentElement;let th='';try{th=localStorage.getItem('nextop_theme')||''}catch(e){}
+ const ap=()=>{if(th)root.dataset.theme=th;else delete root.dataset.theme;const mc=document.querySelector('meta[name=theme-color]');};ap();
+ A.tema=()=>{th=th==''?'light':th=='light'?'dark':'';try{localStorage.setItem('nextop_theme',th)}catch(e){}ap();toast('Tema: '+(th||'ikuti perangkat'));draw()};
+ const _h=head;head=function(){return _h().replace('<button data-a="pasang"','<button aria-label="Ganti tema" data-a="tema" style="min-height:36px">◐</button><button data-a="pasang"')};
+ const _l=login;login=function(){return _l().replace('<span class="pill">Prototipe</span>','<span class="pill">Prototipe</span><button aria-label="Ganti tema" data-a="tema" style="min-height:36px">◐</button>')};
+ draw();})();
 </script>
 </body></html>
